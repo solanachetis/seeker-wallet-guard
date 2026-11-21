@@ -29,10 +29,26 @@ android {
 
     buildFeatures { buildConfig = true }
 
+    // dApp Store release key. It lives OUTSIDE the repository: its path and passwords come from
+    // ~/.gradle/gradle.properties (swgKeystorePath, swgKeystorePwd, swgKeyPwd) or the environment
+    // (SWG_KEYSTORE_PATH, SWG_KEYSTORE_PWD, SWG_KEY_PWD). Never write them in this file.
+    val keystorePath = (findProperty("swgKeystorePath") as String?) ?: System.getenv("SWG_KEYSTORE_PATH")
+    signingConfigs {
+        create("dappStore") {
+            if (keystorePath != null) {
+                storeFile = file(keystorePath)
+                storePassword = (findProperty("swgKeystorePwd") as String?) ?: System.getenv("SWG_KEYSTORE_PWD")
+                keyAlias = "seeker-wallet-guard"
+                keyPassword = (findProperty("swgKeyPwd") as String?) ?: System.getenv("SWG_KEY_PWD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // With the release key when it is configured; otherwise the debug key, for local testing only.
+            // Before any upload, `apksigner verify --print-certs` must NOT show "CN=Android Debug".
+            signingConfig = if (keystorePath != null) signingConfigs.getByName("dappStore") else signingConfigs.getByName("debug")
         }
     }
 

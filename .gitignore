@@ -49,3 +49,8 @@ app.*.map.json
 
 # Plan execution scratch
 .superpowers/
+
+# Release signing keys never belong in this repository
+*.keystore
+*.jks
+key.properties
