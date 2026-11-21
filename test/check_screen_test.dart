@@ -110,15 +110,6 @@ void main() {
     expect(txLabel, lessThan(ixLabel));
   });
 
-  testWidgets('shared text is analysed on open', (tester) async {
-    await pumpApp(tester, authorization: authorizationFor(testOwner), api: api);
-    api.sharedText = base64.encode([4, 5, 6]);
-    await tester.tap(find.text('Tester une transaction'));
-    await tester.pumpAndSettle();
-    expect(checkedBytes, [4, 5, 6]);
-    expect(find.text('Rien de dangereux détecté parmi les règles connues'), findsOneWidget);
-  });
-
   testWidgets('without wallet asks for an address, then uses the typed one', (tester) async {
     await openCheck(tester, connected: false);
     await pasteAndCheck(tester, base64.encode([1]));
@@ -145,6 +136,19 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(checkedBytes, [8]);
+    expect(find.byKey(const Key('txField')), findsOneWidget);
+  });
+
+  testWidgets('sharing while another screen is open still opens the check screen', (tester) async {
+    api.onScan = (_, _, _) async => [];
+    await pumpApp(tester, authorization: authorizationFor(testOwner), api: api);
+    await tester.tap(find.text('Mes autorisations'));
+    await tester.pumpAndSettle();
+    api.sharedText = base64.encode([6]);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(checkedBytes, [6]);
     expect(find.byKey(const Key('txField')), findsOneWidget);
   });
 }

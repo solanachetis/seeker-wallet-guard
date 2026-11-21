@@ -20,7 +20,7 @@ class CheckScreen extends StatefulWidget {
   State<CheckScreen> createState() => _CheckScreenState();
 }
 
-class _CheckScreenState extends State<CheckScreen> with WidgetsBindingObserver {
+class _CheckScreenState extends State<CheckScreen> {
   final _tx = TextEditingController();
   final _address = TextEditingController();
   CheckResultMsg? _result;
@@ -31,39 +31,18 @@ class _CheckScreenState extends State<CheckScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     final initial = widget.initialText;
     if (initial != null) {
       _tx.text = initial;
       _check();
-    } else {
-      _takeShared();
     }
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _tx.dispose();
     _address.dispose();
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _takeShared();
-  }
-
-  Future<void> _takeShared() async {
-    String? shared;
-    try {
-      shared = await widget.services.repo.takeSharedText();
-    } catch (_) {
-      shared = null;
-    }
-    if (shared == null || !mounted) return;
-    _tx.text = shared;
-    await _check();
   }
 
   /// The wallet to protect: the connected one, or the typed address.
