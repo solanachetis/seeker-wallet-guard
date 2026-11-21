@@ -1,8 +1,9 @@
-import 'dart:typed_data';
-
 import 'package:flutter/services.dart';
 
 import 'package:seeker_wallet_guard/src/bridge/guard_api.g.dart';
+import 'package:seeker_connect_flutter/seeker_connect_flutter.dart';
+import 'package:seeker_wallet_guard/src/settings.dart';
+import 'package:seeker_wallet_guard/src/wallet_session.dart';
 import 'package:seeker_wallet_guard/src/wallet_signer.dart';
 
 /// The Kotlin bridge, replaced by closures. Unset calls throw.
@@ -101,3 +102,41 @@ ApprovalMsg approval({
       level: level,
       message: message,
     );
+
+/// The wallet connection, recorded instead of opening the Seeker Wallet.
+class FakeWalletSession implements WalletSession {
+  FakeWalletSession({this.restored});
+
+  StoredAuthorization? restored;
+  StoredAuthorization? next;
+  final log = <String>[];
+
+  @override
+  Future<void> configure(SolanaNetwork network) async => log.add('configure:${network.name}');
+
+  @override
+  Future<StoredAuthorization?> restore() async {
+    log.add('restore');
+    return restored;
+  }
+
+  @override
+  Future<StoredAuthorization> connect() async {
+    log.add('connect');
+    final a = next;
+    if (a == null) throw const SeekerConnectException(SeekerConnectErrorCode.authorizationDeclined, 'no');
+    return a;
+  }
+
+  @override
+  Future<void> disconnect() async => log.add('disconnect');
+}
+
+StoredAuthorization authorizationFor(String address, {String chain = 'solana:mainnet'}) => StoredAuthorization(
+      accounts: [SeekerAccount(address: address, publicKey: Uint8List(32))],
+      walletUriBase: null,
+      chain: chain,
+      capabilities: const SeekerWalletCapabilities(),
+    );
+
+const testOwner = 'Owner111111111111111111111111111111111111111';
