@@ -17,9 +17,41 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   String? _error;
   bool _connecting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openShared());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _openShared();
+  }
+
+  /// "Share → Seeker Wallet Guard" from another app: open the check screen with it.
+  /// Only while home is on top; an open check screen takes the text itself.
+  Future<void> _openShared() async {
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    String? shared;
+    try {
+      shared = await widget.services.repo.takeSharedText();
+    } catch (_) {
+      shared = null;
+    }
+    if (shared == null || !mounted) return;
+    _open(CheckScreen(services: widget.services, initialText: shared));
+  }
 
   Future<void> _connect() async {
     setState(() {

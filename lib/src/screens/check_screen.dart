@@ -9,9 +9,12 @@ import '../strings.dart';
 
 /// Paste (or share) a transaction a site asks you to sign, and see what it would do, before signing it.
 class CheckScreen extends StatefulWidget {
-  const CheckScreen({super.key, required this.services});
+  const CheckScreen({super.key, required this.services, this.initialText});
 
   final AppServices services;
+
+  /// A transaction shared to the app, checked as soon as the screen opens.
+  final String? initialText;
 
   @override
   State<CheckScreen> createState() => _CheckScreenState();
@@ -29,7 +32,13 @@ class _CheckScreenState extends State<CheckScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _takeShared();
+    final initial = widget.initialText;
+    if (initial != null) {
+      _tx.text = initial;
+      _check();
+    } else {
+      _takeShared();
+    }
   }
 
   @override
