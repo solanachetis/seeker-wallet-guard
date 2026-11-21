@@ -8,6 +8,7 @@ import 'screens/check_screen.dart';
 import 'screens/home_screen.dart';
 import 'settings.dart';
 import 'strings.dart';
+import 'theme.dart';
 import 'wallet_signer.dart';
 
 /// What the screens need, in one place (real ones in main.dart, fakes in tests).
@@ -18,7 +19,8 @@ class AppServices {
     required this.signer,
     required this.isDebug,
     this.sleep,
-  });
+    DateTime Function()? clock,
+  }) : now = clock ?? DateTime.now;
 
   final AppController controller;
   final GuardRepository repo;
@@ -27,6 +29,9 @@ class AppServices {
 
   /// Pause between status polls (null: real time).
   final Future<void> Function(Duration)? sleep;
+
+  /// The current time (fixed in tests).
+  final DateTime Function() now;
 
   RevokeFlow revokeFlow() => RevokeFlow(repo, signer, sleep: sleep);
 
@@ -86,8 +91,8 @@ class _SeekerWalletGuardAppState extends State<SeekerWalletGuardApp> with Widget
         navigatorKey: _navigator,
         title: 'Seeker Wallet Guard',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorSchemeSeed: const Color(0xFF2E7D6B), brightness: Brightness.light),
-        darkTheme: ThemeData(colorSchemeSeed: const Color(0xFF2E7D6B), brightness: Brightness.dark),
+        theme: guardTheme(Brightness.light),
+        darkTheme: guardTheme(Brightness.dark),
         builder: (context, child) => SeekerConnectDialogs(
           strings: walletDialogStrings(controller.settings.lang),
           child: child!,

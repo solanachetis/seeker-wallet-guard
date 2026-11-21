@@ -22,8 +22,6 @@ void main() {
   Future<void> openApprovals(WidgetTester tester, {required bool isDebug, required SolanaNetwork network, FakeSigner? signer}) async {
     await pumpApp(tester,
         authorization: authorizationFor(testOwner), api: api, isDebug: isDebug, settings: AppSettings(network: network), signer: signer);
-    await tester.tap(find.text('Mes autorisations'));
-    await tester.pumpAndSettle();
   }
 
   testWidgets('test approval button only in debug on devnet', (tester) async {
@@ -56,7 +54,7 @@ void main() {
     expect(signer.calls, 1);
     expect(sent, [3, 3, 8]);
     expect(api.count('scanApprovals'), 2);
-    expect(find.textContaining('illimité'), findsOneWidget);
+    expect(find.text('ILLIMITÉ'), findsOneWidget);
     expect(find.text('Autorisation de test créée.'), findsOneWidget);
   });
 

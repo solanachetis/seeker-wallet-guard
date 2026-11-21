@@ -40,7 +40,7 @@ void main() {
 
   Future<void> openCheck(WidgetTester tester, {bool connected = true}) async {
     await pumpApp(tester, authorization: connected ? authorizationFor(testOwner) : null, api: api);
-    await tester.tap(find.text('Tester une transaction'));
+    await tester.tap(find.text('Vérifier'));
     await tester.pumpAndSettle();
   }
 
@@ -74,6 +74,7 @@ void main() {
   });
 
   testWidgets('sample scam shows red verdict and three dangers', (tester) async {
+    final semantics = tester.ensureSemantics();
     Uint8List? sampleChecked;
     api.onCheck = (tx, _, _) async {
       sampleChecked = tx;
@@ -83,12 +84,15 @@ void main() {
     await tester.tap(find.text('Voir un exemple de piège'));
     await tester.pumpAndSettle();
     expect(sampleChecked, [7, 7, 7]);
-    expect(find.text('Exemple : ne jamais signer ça.'), findsOneWidget);
+    expect(find.text('EXEMPLE : NE JAMAIS SIGNER ÇA.'), findsOneWidget);
     expect(find.text('Dangereux : ne signe pas'), findsOneWidget);
     expect(find.textContaining('TOUS les jetons'), findsOneWidget);
-    expect(find.text('Dangereux'), findsNWidgets(3));
+    // Three dangers: the transaction is 5, each dangerous instruction is 4.
+    expect(find.bySemanticsLabel('Risque très fort, niveau 5 sur 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('Risque fort, niveau 4 sur 5'), findsNWidgets(3));
     expect(find.text('Instruction 1'), findsOneWidget);
     expect(find.text('Instruction 4'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('whole-transaction notes come first', (tester) async {
@@ -132,8 +136,17 @@ void main() {
     await pumpApp(tester, authorization: authorizationFor(testOwner), api: api);
     expect(checkedBytes, isNull);
     api.sharedText = base64.encode([8]);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    // The real Android sequence: away to the other app, then back.
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
     await tester.pumpAndSettle();
     expect(checkedBytes, [8]);
     expect(find.byKey(const Key('txField')), findsOneWidget);
@@ -142,7 +155,7 @@ void main() {
   testWidgets('sharing while another screen is open still opens the check screen', (tester) async {
     api.onScan = (_, _, _) async => [];
     await pumpApp(tester, authorization: authorizationFor(testOwner), api: api);
-    await tester.tap(find.text('Mes autorisations'));
+    await tester.tap(find.text('Réglages'));
     await tester.pumpAndSettle();
     api.sharedText = base64.encode([6]);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);

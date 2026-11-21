@@ -32,3 +32,7 @@ It uses seeker_connect_flutter (https://github.com/solanachetis/seeker-connect-f
 Apache License, Version 2.0), which wraps the official Seeker Connect Android SDK
 (com.solanamobile:seeker-connect), Copyright Solana Mobile Inc., Apache License,
 Version 2.0. "Seeker" and the Seeker marks are trademarks of Solana Mobile Inc.
+
+It bundles the Barlow Condensed font (assets/fonts), Copyright 2017 The Barlow
+Project Authors (https://github.com/jpt/barlow), licensed under the SIL Open Font
+License, Version 1.1 (assets/fonts/OFL.txt).

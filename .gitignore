@@ -54,3 +54,9 @@ app.*.map.json
 *.keystore
 *.jks
 key.properties
+
+# Design working material
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/config.local.json
+.impeccable/questions/

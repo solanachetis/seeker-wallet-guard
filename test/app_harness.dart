@@ -28,6 +28,7 @@ Future<Harness> pumpApp(
   FakeGuardApi? api,
   FakeSigner? signer,
   bool isDebug = false,
+  DateTime Function()? clock,
 }) async {
   SharedPreferences.setMockInitialValues({});
   await tester.binding.setSurfaceSize(const Size(500, 1400));
@@ -42,6 +43,7 @@ Future<Harness> pumpApp(
     signer: fakeSigner,
     isDebug: isDebug,
     sleep: (_) async {},
+    clock: clock,
   );
   await tester.pumpWidget(SeekerWalletGuardApp(services: services));
   await tester.pumpAndSettle();
