@@ -4,6 +4,7 @@ import 'package:seeker_connect_flutter/seeker_connect_flutter.dart';
 import '../amounts.dart';
 import '../app.dart';
 import '../strings.dart';
+import 'approvals_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -66,7 +67,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ] else ...[
                   Text(s(S.walletIs, {'address': shortAddress(owner)}), style: theme.textTheme.titleMedium),
                   const SizedBox(height: 12),
-                  FilledButton(onPressed: () {}, child: Text(s(S.myApprovals))),
+                  FilledButton(
+                    onPressed: () => _open(ApprovalsScreen(services: widget.services)),
+                    child: Text(s(S.myApprovals)),
+                  ),
                 ],
                 if (_error != null) ...[
                   const SizedBox(height: 8),
