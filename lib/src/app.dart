@@ -7,6 +7,7 @@ import 'revoke_flow.dart';
 import 'screens/check_screen.dart';
 import 'screens/home_screen.dart';
 import 'settings.dart';
+import 'strings.dart';
 import 'wallet_signer.dart';
 
 /// What the screens need, in one place (real ones in main.dart, fakes in tests).
@@ -88,7 +89,7 @@ class _SeekerWalletGuardAppState extends State<SeekerWalletGuardApp> with Widget
         theme: ThemeData(colorSchemeSeed: const Color(0xFF2E7D6B), brightness: Brightness.light),
         darkTheme: ThemeData(colorSchemeSeed: const Color(0xFF2E7D6B), brightness: Brightness.dark),
         builder: (context, child) => SeekerConnectDialogs(
-          strings: controller.settings.lang == 'fr' ? SeekerConnectStrings.fr : const SeekerConnectStrings(),
+          strings: walletDialogStrings(controller.settings.lang),
           child: child!,
         ),
         home: HomeScreen(services: widget.services),

@@ -1,3 +1,5 @@
+import 'package:seeker_connect_flutter/seeker_connect_flutter.dart';
+
 /// Every sentence of the app. Values in `{braces}` are filled in by [AppStrings.call].
 enum S {
   appTitle,
@@ -229,4 +231,29 @@ class AppStrings {
     S.testApprovalNote: 'Devnet only: needs a little devnet SOL.',
     S.testApprovalCreated: 'Test permission created.',
   });
+}
+
+/// The Seeker Connect cards' text, with one change: the Seeker Wallet has no reject button, so closing it arrives
+/// as `sessionClosed`, which the official copy calls "Connection lost". Here it says what is true in every case:
+/// the wallet closed and nothing was signed or sent.
+SeekerConnectStrings walletDialogStrings(String lang) {
+  final base = lang == 'fr' ? SeekerConnectStrings.fr : const SeekerConnectStrings();
+  final fr = lang == 'fr';
+  return SeekerConnectStrings(
+    progressTitle: base.progressTitle,
+    progressBody: base.progressBody,
+    notFoundTitle: base.notFoundTitle,
+    notFoundBody: base.notFoundBody,
+    connectionDeclinedTitle: base.connectionDeclinedTitle,
+    connectionDeclinedBody: base.connectionDeclinedBody,
+    requestDeclinedTitle: base.requestDeclinedTitle,
+    requestDeclinedBody: base.requestDeclinedBody,
+    connectionLostTitle: fr ? 'Seeker Wallet fermé' : 'Seeker Wallet closed',
+    connectionLostBody: fr
+        ? "Rien n'a été signé ni envoyé. Si tu n'as pas fermé le wallet toi-même, réessaie."
+        : "Nothing was signed or sent. If you didn't close the wallet yourself, try again.",
+    genericErrorTitle: base.genericErrorTitle,
+    genericErrorBody: base.genericErrorBody,
+    close: base.close,
+  );
 }

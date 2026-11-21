@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seeker_connect_flutter/seeker_connect_flutter.dart';
 import 'package:seeker_wallet_guard/src/strings.dart';
 
 void main() {
@@ -41,5 +42,16 @@ void main() {
   test('french is the default for anything but en', () {
     expect(AppStrings.of('de').lang, 'fr');
     expect(AppStrings.of('en').lang, 'en');
+  });
+
+  test('closing the wallet is not called a lost connection', () {
+    // The Seeker Wallet has no reject button: closing it arrives as sessionClosed.
+    final (frTitle, frBody) = walletDialogStrings('fr').error(SeekerConnectErrorCode.sessionClosed);
+    expect(frTitle, 'Seeker Wallet fermé');
+    expect(frBody, contains("Rien n'a été signé"));
+    final (enTitle, enBody) = walletDialogStrings('en').error(SeekerConnectErrorCode.sessionClosed);
+    expect(enTitle, 'Seeker Wallet closed');
+    expect(enBody, contains('Nothing was signed'));
+    expect(walletDialogStrings('fr').progressTitle, SeekerConnectStrings.fr.progressTitle);
   });
 }
