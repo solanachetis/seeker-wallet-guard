@@ -1,0 +1,26 @@
+name: seeker_wallet_guard
+description: "Unofficial community app for the Solana Seeker: see and revoke spending permissions, check a transaction before signing. Not affiliated with Solana Mobile."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  shared_preferences: ^2.5.3
+  seeker_connect_flutter:
+    git:
+      url: https://github.com/solanachetis/seeker-connect-flutter.git
+      ref: 5cf3a18
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  pigeon: ^29.0.1
+
+flutter:
+  uses-material-design: true

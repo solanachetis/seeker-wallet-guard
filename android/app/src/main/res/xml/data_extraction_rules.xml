@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The wallet authorization stays on this phone: never in cloud backups nor device transfers. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="SeekerConnectAuthorizationCache.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="SeekerConnectAuthorizationCache.xml" />
+    </device-transfer>
+</data-extraction-rules>

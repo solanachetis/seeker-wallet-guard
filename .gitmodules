@@ -1,0 +1,3 @@
+[submodule "third_party/codama-kotlin"]
+	path = third_party/codama-kotlin
+	url = https://github.com/solanachetis/codama-kotlin.git
