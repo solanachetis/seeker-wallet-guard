@@ -139,4 +139,4 @@ StoredAuthorization authorizationFor(String address, {String chain = 'solana:mai
       capabilities: const SeekerWalletCapabilities(),
     );
 
-const testOwner = 'Owner111111111111111111111111111111111111111';
+const testOwner = 'WaRDxyz111111111111111111111111111111111111';

@@ -18,7 +18,7 @@ void main() {
 
   testWidgets('connected wallet shows its short address and the permissions button', (tester) async {
     await pumpApp(tester, authorization: authorizationFor(testOwner));
-    expect(find.text('Wallet : Owne…1111'), findsOneWidget);
+    expect(find.text('Wallet : WaRD…1111'), findsOneWidget);
     expect(find.text('Mes autorisations'), findsOneWidget);
     expect(find.byType(SeekerConnectButton), findsNothing);
   });
@@ -29,7 +29,7 @@ void main() {
     await tester.tap(find.byType(SeekerConnectButton));
     await tester.pumpAndSettle();
     expect(h.session.log, contains('connect'));
-    expect(find.text('Wallet : Owne…1111'), findsOneWidget);
+    expect(find.text('Wallet : WaRD…1111'), findsOneWidget);
   });
 
   testWidgets('a declined connection keeps the app usable', (tester) async {

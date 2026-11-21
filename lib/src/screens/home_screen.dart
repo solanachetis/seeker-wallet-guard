@@ -5,6 +5,7 @@ import '../amounts.dart';
 import '../app.dart';
 import '../strings.dart';
 import 'approvals_screen.dart';
+import 'check_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -77,7 +78,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
                 ],
                 const SizedBox(height: 12),
-                OutlinedButton(onPressed: () {}, child: Text(s(S.checkTransaction))),
+                OutlinedButton(
+                  onPressed: () => _open(CheckScreen(services: widget.services)),
+                  child: Text(s(S.checkTransaction)),
+                ),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => _open(SettingsScreen(services: widget.services)),
