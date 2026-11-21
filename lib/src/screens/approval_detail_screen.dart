@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../amounts.dart';
 import '../app.dart';
 import '../bridge/guard_api.g.dart';
-import '../guard_repository.dart';
 import '../level_style.dart';
 import '../revoke_flow.dart';
 import '../strings.dart';
@@ -42,12 +41,15 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
     final owner = controller.owner;
     if (owner == null) return;
     setState(() => _working = true);
-    final outcome = await widget.services.revokeFlow().run(
-          owner: owner,
-          tokenAccount: widget.approval.tokenAccount,
-          tokenProgram: widget.approval.tokenProgram,
-          rpcUrl: controller.settings.rpcUrl,
-        );
+    final outcome = await safeOutcome(
+      () => widget.services.revokeFlow().run(
+        owner: owner,
+        tokenAccount: widget.approval.tokenAccount,
+        tokenProgram: widget.approval.tokenProgram,
+        rpcUrl: controller.settings.rpcUrl,
+      ),
+      controller.strings,
+    );
     if (!mounted) return;
     if (outcome is RevokeConfirmed) {
       Navigator.of(context).pop(true);
@@ -58,14 +60,6 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
       _outcome = outcome;
     });
   }
-
-  String _outcomeText(RevokeOutcome outcome, AppStrings s) => switch (outcome) {
-        RevokeConfirmed() => s(S.revoked),
-        RevokeNotSigned() => s(S.notSigned),
-        RevokePending(:final signature) => '${s(S.pending)}\n${s(S.signature, {'signature': signature})}',
-        RevokeFailed(:final reason, :final code) =>
-          s(S.failed, {'reason': code == null ? reason : guardErrorText(GuardException(code), s)}),
-      };
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +96,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
             ],
             if (_outcome != null) ...[
               const SizedBox(height: 16),
-              SelectableText(_outcomeText(_outcome!, s)),
+              SelectableText(outcomeText(_outcome!, s)),
             ],
           ],
         ),

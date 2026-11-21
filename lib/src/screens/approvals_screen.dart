@@ -4,6 +4,7 @@ import '../amounts.dart';
 import '../app.dart';
 import '../bridge/guard_api.g.dart';
 import '../level_style.dart';
+import '../revoke_flow.dart';
 import '../strings.dart';
 import 'approval_detail_screen.dart';
 
@@ -56,11 +57,43 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     }
   }
 
+  /// Debug + devnet: creates a test token with an unlimited permission, signed in the wallet.
+  Future<void> _createTestApproval() async {
+    final controller = widget.services.controller;
+    final owner = controller.owner;
+    if (owner == null) return;
+    final s = controller.strings;
+    final rpcUrl = controller.settings.rpcUrl;
+    setState(() => _loading = true);
+    final outcome = await safeOutcome(() async {
+      final unsigned = await widget.services.repo.createTestApproval(owner, rpcUrl);
+      return widget.services.revokeFlow().signSendAndWait(unsigned, rpcUrl);
+    }, s);
+    if (!mounted) return;
+    setState(() => _loading = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(outcomeText(outcome, s, confirmed: S.testApprovalCreated))),
+    );
+    if (outcome is RevokeConfirmed) await _scan();
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = widget.services.controller.strings;
     final lang = widget.services.controller.settings.lang;
     final approvals = _approvals;
+    final testTools = widget.services.showTestTools
+        ? Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                OutlinedButton(onPressed: _loading ? null : _createTestApproval, child: Text(s(S.createTestApproval))),
+                Text(s(S.testApprovalNote), style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          )
+        : null;
     final Widget body;
     if (_error != null) {
       body = ListView(
@@ -74,10 +107,14 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     } else if (approvals == null) {
       body = const Center(child: CircularProgressIndicator());
     } else if (approvals.isEmpty) {
-      body = ListView(padding: const EdgeInsets.all(16), children: [Text(s(S.noApprovals))]);
+      body = ListView(children: [
+        Padding(padding: const EdgeInsets.all(16), child: Text(s(S.noApprovals))),
+        ?testTools,
+      ]);
     } else {
       body = ListView(
         children: [
+          ?testTools,
           for (final a in approvals)
             ListTile(
               title: Text(s(S.token, {'mint': shortAddress(a.mint)})),
