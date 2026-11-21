@@ -22,50 +22,65 @@ bool isValidRpcUrl(String url) {
 }
 
 class AppSettings {
-  const AppSettings({this.network = SolanaNetwork.mainnet, this.customRpc, this.lang = 'fr'});
+  const AppSettings({this.network = SolanaNetwork.mainnet, this.customRpcs = const {}, this.lang = 'fr'});
 
   final SolanaNetwork network;
 
-  /// The user's own RPC server, or null for the network's public one.
-  final String? customRpc;
+  /// The user's own RPC server for each network; a network without one uses its public server.
+  /// One per network, so a devnet server never answers for mainnet (and the other way round).
+  final Map<SolanaNetwork, String> customRpcs;
 
   /// "fr" or "en".
   final String lang;
 
+  /// The user's RPC server for the current network, or null.
+  String? get customRpc => customRpcs[network];
+
   String get rpcUrl => customRpc ?? network.defaultRpc;
 
   AppSettings copyWith({SolanaNetwork? network, String? lang}) =>
-      AppSettings(network: network ?? this.network, customRpc: customRpc, lang: lang ?? this.lang);
+      AppSettings(network: network ?? this.network, customRpcs: customRpcs, lang: lang ?? this.lang);
 
-  AppSettings withCustomRpc(String? url) => AppSettings(network: network, customRpc: url, lang: lang);
+  /// Sets (or clears, with null) the custom server of the current network only.
+  AppSettings withCustomRpc(String? url) {
+    final rpcs = Map<SolanaNetwork, String>.of(customRpcs);
+    if (url == null) {
+      rpcs.remove(network);
+    } else {
+      rpcs[network] = url;
+    }
+    return AppSettings(network: network, customRpcs: Map.unmodifiable(rpcs), lang: lang);
+  }
 }
 
 /// Settings kept on the phone (shared preferences). Nothing private is stored here.
 class SettingsStore {
   static const _network = 'network';
-  static const _customRpc = 'customRpc';
   static const _lang = 'lang';
+  static String _customRpc(SolanaNetwork n) => 'customRpc.${n.name}';
 
   Future<AppSettings> load() async {
     final prefs = await SharedPreferences.getInstance();
     final network = SolanaNetwork.values.where((n) => n.name == prefs.getString(_network)).firstOrNull ?? SolanaNetwork.mainnet;
-    final rpc = prefs.getString(_customRpc);
     final lang = prefs.getString(_lang);
-    return AppSettings(
-      network: network,
-      customRpc: rpc != null && isValidRpcUrl(rpc) ? rpc.trim() : null,
-      lang: lang == 'en' ? 'en' : 'fr',
-    );
+    final rpcs = <SolanaNetwork, String>{
+      for (final n in SolanaNetwork.values)
+        if (prefs.getString(_customRpc(n)) case final url? when isValidRpcUrl(url)) n: url.trim(),
+    };
+    return AppSettings(network: network, customRpcs: Map.unmodifiable(rpcs), lang: lang == 'en' ? 'en' : 'fr');
   }
 
   Future<void> save(AppSettings s) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_network, s.network.name);
     await prefs.setString(_lang, s.lang);
-    if (s.customRpc == null) {
-      await prefs.remove(_customRpc);
-    } else {
-      await prefs.setString(_customRpc, s.customRpc!.trim());
+    for (final n in SolanaNetwork.values) {
+      final url = s.customRpcs[n];
+      if (url == null) {
+        await prefs.remove(_customRpc(n));
+      } else {
+        await prefs.setString(_customRpc(n), url.trim());
+      }
     }
   }
 }

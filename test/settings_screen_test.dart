@@ -70,4 +70,19 @@ void main() {
     expect(find.textContaining('non officielle'), findsWidgets);
     expect(find.textContaining('ne voit pas les demandes de signature des autres apps'), findsOneWidget);
   });
+
+  testWidgets('custom rpc belongs to its network', (tester) async {
+    final h = await pumpApp(tester);
+    await openSettings(tester);
+    await tester.enterText(find.byKey(const Key('rpcField')), 'https://mainnet.my.rpc');
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Devnet'));
+    await tester.pumpAndSettle();
+    expect(h.controller.settings.rpcUrl, 'https://api.devnet.solana.com');
+    await tester.tap(find.text('Mainnet'));
+    await tester.pumpAndSettle();
+    expect(h.controller.settings.rpcUrl, 'https://mainnet.my.rpc');
+    expect((await SettingsStore().load()).rpcUrl, 'https://mainnet.my.rpc');
+  });
 }

@@ -58,7 +58,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     for (final n in SolanaNetwork.values) ButtonSegment(value: n, label: Text(n.label)),
                   ],
                   selected: {settings.network},
-                  onSelectionChanged: (v) => controller.changeNetwork(v.first),
+                  onSelectionChanged: (v) async {
+                    await controller.changeNetwork(v.first);
+                    if (mounted) setState(() => _rpc.text = controller.settings.customRpc ?? '');
+                  },
                 ),
                 const SizedBox(height: 4),
                 Text(s(S.networkChangeNote), style: theme.textTheme.bodySmall),
